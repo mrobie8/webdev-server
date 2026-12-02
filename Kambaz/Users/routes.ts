@@ -61,11 +61,12 @@ export default function UserRoutes(app) {
     const { userId } = req.params;
     const userUpdates = req.body;
     await dao.updateUser(userId, userUpdates);
+    const updatedUser = await dao.findUserById(userId);
     const currentUser = req.session["currentUser"];
     if (currentUser && currentUser._id === userId) {
       req.session["currentUser"] = { ...currentUser, ...userUpdates };
     }
-    res.json(currentUser);
+    res.json(updatedUser);
   };
 
   const deleteUser = async (req, res) => {
@@ -81,7 +82,7 @@ export default function UserRoutes(app) {
   app.post("/api/users/signup", signup);
   app.post("/api/users/signin", signin);
   app.post("/api/users/signout", signout);
-  app.get("/api/users/profile", profile);       // must come before /:userId
+  app.get("/api/users/profile", profile); // must come before /:userId
   app.post("/api/users", createUser);
   app.get("/api/users", findAllUsers);
   app.get("/api/users/:userId", findUserById);

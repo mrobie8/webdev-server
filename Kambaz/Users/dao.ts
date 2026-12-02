@@ -4,7 +4,8 @@ import { v4 as uuidv4 } from "uuid";
 export default function UsersDao() {
   const findAllUsers = () => model.find();
   const findUserById = (userId) => model.findById(userId);
-  const findUserByUsername = (username) => model.findOne({ username: username });
+  const findUserByUsername = (username) =>
+    model.findOne({ username: username });
   const findUserByCredentials = (username, password) =>
     model.findOne({ username, password });
   const findUsersByRole = (role) => model.find({ role });
@@ -14,15 +15,24 @@ export default function UsersDao() {
       $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
     });
   };
-  const updateUser = (userId, user) => model.updateOne({ _id: userId }, { $set: user });
+  const updateUser = (userId, user) => {
+    const { _id, ...updates } = user;
+    return model.updateOne({ _id: userId }, { $set: updates });
+  };
   const deleteUser = (userId) => model.findByIdAndDelete(userId);
   const createUser = (user) => {
     const newUser = { ...user, _id: uuidv4() };
     return model.create(newUser);
   };
   return {
-    createUser, findAllUsers, findUserById, findUserByUsername,
-    findUserByCredentials, findUsersByRole, findUsersByPartialName,
-    updateUser, deleteUser,
+    createUser,
+    findAllUsers,
+    findUserById,
+    findUserByUsername,
+    findUserByCredentials,
+    findUsersByRole,
+    findUsersByPartialName,
+    updateUser,
+    deleteUser,
   };
 }
